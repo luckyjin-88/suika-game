@@ -879,7 +879,10 @@
             shakerLid.classList.remove('closed');
             World.remove(world, topLidBody);
             isShaking = false;
-            shakerImmunityUntil = performance.now() + 1800;
+            // Extend immunity to 4 seconds so fruits can fully settle down
+            shakerImmunityUntil = performance.now() + 4000;
+            dangerTimer = 0;
+            dangerIndicator.classList.add('hidden');
             updateUI();
           }, 1150);
         }, 420);
@@ -1037,7 +1040,9 @@
           const r = FRUITS[tier].radius;
           drawFruit(ctx, b.position.x, b.position.y, r, tier, b.angle);
 
-          if (now - b.spawnedAt > 1500 && b.position.y - r < DANGER_Y) {
+          // Ignore freshly spawned fruits or fruits still bouncing fast after a shake
+          const isSettled = Math.abs(b.velocity.y) < 1.2 && Math.abs(b.velocity.x) < 1.2;
+          if (now - b.spawnedAt > 1500 && isSettled && b.position.y - r < DANGER_Y) {
             anyOverLine = true;
           }
         }
